@@ -29,6 +29,7 @@ db.connect(err => {
     //start the server with port number
     app.listen(port, () => {
         console.log(`Server is running on port ${port}`);
+        console.log('Connected to the database');
     });
 });
 
@@ -44,5 +45,70 @@ app.get('/getproducts', (req,res)=>{
             return;
         }
         res.json(results);
+    });
+});
+
+
+//Insert the product
+app.post('/addProduct',(req,res)=>{
+
+    const {id,name,orderdate,ordertime}=req.body;
+    const sql='INSERT INTO product (id, name, orderdate, ordertime) VALUES (?, ?, ?, ?)';
+    db.query(sql,[id,name, orderdate, ordertime], (err, result)=>{
+        if(err){
+            console.error('Error adding product:', err);
+            req.status(500).json({ error: 'Failed to add product' });
+        }
+        else{
+            req.status(200).json({ message: 'Product added successfully' });
+        }
+    });
+});
+
+
+//update the product
+app.put('/updateProduct',(req,res)=>{
+
+    const {id,name,orderdate,ordertime}=req.body;
+    const sql='UPDATE product SET name=?, orderdate=?, ordertime=? WHERE id=?';
+    db.query(sql,[name, orderdate, ordertime,id], (err, result)=>{
+        if(err){
+            console.error('Error in updating product:', err);
+            req.statusCode(500).json({ error: 'Failed to add product' });
+        }
+        else{
+            req.status(200).json({ message: 'Product Update successfully' });
+        }
+    });
+});
+
+//Delete the product
+app.delete('/deleteProduct/:id',(req,res)=>{
+
+    const id=req.params.id;
+    const sql='DELETE FROM product WHERE id=?';
+    db.query(sql,[id], (err, result)=>{
+        if(err){
+            console.error('Error in deleting product:', err);
+            req.statusCode(500).json({ error: 'Failed to add product' });
+        }
+        else{
+            req.status(200).json({ message: 'Product Delete successfully' });
+        }
+    });
+});
+
+//Get a product with id
+app.get('/getProduct/:id',(req,res)=>{
+    const id=req.params.id;
+    const sql='SELECT * FROM product WHERE id=?';
+    db.query(sql,[id], (err, result)=>{
+        if(err){
+            console.error('Error in fetching product:', err);
+            req.statusCode(500).json({ error: 'Failed to add product' });
+        }
+        else{
+            req.status(200).json(result);
+        }
     });
 });
